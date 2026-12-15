@@ -3,12 +3,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { LineBullet } from '../../components/LineBullet';
 import { AlertCard } from '../../components/AlertCard';
-import { BackHeader, Pill, PrimaryButton, SecondaryButton, SectionLabel } from '../../components/ui';
+import { BackHeader, Pill, SecondaryButton, SectionLabel } from '../../components/ui';
 import { useAlerts } from '../../lib/alerts';
 import { usePrefs } from '../../lib/prefs';
 import { strings } from '../../lib/strings';
 import { useTheme } from '../../lib/theme';
-import { lineStatus, openDirections } from '../../lib/trip';
+import { lineStatus } from '../../lib/trip';
 
 export default function RouteDetail() {
   const theme = useTheme();
@@ -29,14 +29,6 @@ export default function RouteDetail() {
             <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 28, fontWeight: '700' }}>{t.lineName(id)}</Text>
             <Pill label={st.ok ? t.statusOk : st.label} ok={st.ok} />
           </View>
-        </View>
-        <View style={{ marginTop: 20, gap: 8 }}>
-          {prefs.home ? (
-            <PrimaryButton icon="map" label={t.openMaps} onPress={() => openDirections(prefs.start, prefs.home)} />
-          ) : (
-            <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.setHomeFirst}</Text>
-          )}
-          <Text style={{ color: theme.muted, fontSize: 12, lineHeight: 17 }}>{t.openMapsNote}</Text>
         </View>
         <SectionLabel>{t.routeAlerts}</SectionLabel>
         <View style={{ gap: 12 }}>

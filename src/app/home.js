@@ -1,35 +1,27 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../components/Screen';
 import { BottomNav } from '../components/BottomNav';
 import { LineBullet } from '../components/LineBullet';
+import { RouteBullets } from '../components/RouteBullets';
 import { Icon } from '../components/Icon';
 import { Card, Pill, PrimaryButton, SectionLabel } from '../components/ui';
 import { useAlerts } from '../lib/alerts';
 import { usePrefs } from '../lib/prefs';
+import { placeByKey } from '../lib/stations';
 import { strings } from '../lib/strings';
 import { useTheme } from '../lib/theme';
-import { lineStatus } from '../lib/trip';
+import { clock, minutesFromNow } from '../lib/time';
+import { lineStatus, routeStatus } from '../lib/trip';
+import { usePlan } from '../lib/usePlan';
 
-function TripField({ label, value, hint, editing, onChange }) {
+function StationButton({ label, place, hint, onPress }) {
   const theme = useTheme();
   return (
-    <View style={{ gap: 2 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label + ' ' + (place ? place.name : hint)} onPress={onPress} style={{ gap: 2, minHeight: 44, justifyContent: 'center' }}>
       <Text style={{ color: theme.sec, fontSize: 13 }}>{label}</Text>
-      {editing ? (
-        <TextInput
-          value={value}
-          onChangeText={onChange}
-          placeholder={hint}
-          placeholderTextColor={theme.muted}
-          accessibilityLabel={label}
-          style={{ color: theme.text, fontSize: 17, fontWeight: '600', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: theme.accent }}
-        />
-      ) : (
-        <Text style={{ color: value ? theme.text : theme.muted, fontSize: 17, fontWeight: '600' }}>{value || hint}</Text>
-      )}
-    </View>
+      <Text style={{ color: place ? theme.text : theme.muted, fontSize: 17, fontWeight: '600' }}>{place ? place.name : hint}</Text>
+    </Pressable>
   );
 }
 
@@ -38,49 +30,76 @@ export default function Home() {
   const { prefs, update } = usePrefs();
   const t = strings(prefs);
   const { alerts } = useAlerts();
-  const [editing, setEditing] = useState(!prefs.home);
-  const [start, setStart] = useState(prefs.start);
-  const [home, setHome] = useState(prefs.home);
-
-  const toggleEdit = () => {
-    if (editing) update({ start: start.trim(), home: home.trim() });
-    setEditing(!editing);
-  };
+  const from = placeByKey(prefs.tripFrom);
+  const to = placeByKey(prefs.tripTo);
+  const plan = usePlan(prefs.tripFrom, prefs.tripTo);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <Screen>
         <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 30, fontWeight: '700' }}>{t.homeTitle}</Text>
         <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{t.homeSub}</Text>
-        <ScrollView style={{ flex: 1, marginTop: 16 }} contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1, marginTop: 16 }} contentContainerStyle={{ paddingBottom: 16 }}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ alignItems: 'center', gap: 4 }}>
               <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: theme.sec }} />
-              <View style={{ width: 2, height: 26, backgroundColor: theme.border }} />
+              <View style={{ width: 2, height: 30, backgroundColor: theme.border }} />
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: theme.accent }} />
             </View>
-            <View style={{ flex: 1, gap: 12 }}>
-              <TripField label={t.fromLabel} value={start} hint={t.fromHint} editing={editing} onChange={setStart} />
-              <TripField label={t.toLabel} value={home} hint={t.toHint} editing={editing} onChange={setHome} />
+            <View style={{ flex: 1, gap: 10 }}>
+              <StationButton label={t.fromLabel} place={from} hint={t.pickFrom} onPress={() => router.push('/pick/from')} />
+              <StationButton label={t.toLabel} place={to} hint={t.pickTo} onPress={() => router.push('/pick/to')} />
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={editing ? t.done : t.editTrip} onPress={toggleEdit} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: editing ? theme.accent : theme.selected }}>
-              <Icon name={editing ? 'check' : 'edit'} size={20} color={editing ? theme.onAccent : theme.text} />
+            <Pressable accessibilityRole="button" accessibilityLabel={t.swap} onPress={() => update({ tripFrom: prefs.tripTo, tripTo: prefs.tripFrom })} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.selected }}>
+              <Icon name="swapV" size={20} color={theme.text} />
             </Pressable>
           </Card>
 
+          <SectionLabel>{t.recommended}</SectionLabel>
+          {!from || !to ? (
+            <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.needStations}</Text>
+          ) : plan.status === 'loading' ? (
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <ActivityIndicator color={theme.accent} />
+              <Text style={{ color: theme.sec }}>{t.planLoading}</Text>
+            </View>
+          ) : plan.status === 'error' && plan.options.length === 0 ? (
+            <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.planError}</Text>
+          ) : plan.options.length === 0 ? (
+            <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.noRoute}</Text>
+          ) : (
+            <View style={{ gap: 12 }}>
+              {plan.options.map((o) => {
+                const st = routeStatus(o.lines, alerts, prefs);
+                return (
+                  <Card key={o.sig} onPress={() => router.push('/trip/' + encodeURIComponent(o.sig))} style={{ gap: 10 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <RouteBullets lines={o.lines} />
+                      <Text style={{ color: theme.text, fontSize: 20, fontWeight: '700' }}>{t.aboutMin(minutesFromNow(o.arrive))}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <Pill label={st ? st.label : t.statusOk} ok={!st} />
+                      <Text style={{ color: theme.sec, fontSize: 13 }}>
+                        {(o.legs.length === 1 ? t.direct : t.transferOnce) + ' · ' + t.nextFirst + ' ' + t.nextIn(minutesFromNow(o.depart)) + ' · ' + t.arriveAt(clock(o.arrive, prefs.lang))}
+                      </Text>
+                    </View>
+                  </Card>
+                );
+              })}
+              <Text style={{ color: theme.muted, fontSize: 12 }}>{t.realtimeSource}</Text>
+            </View>
+          )}
+
           <SectionLabel>{t.myLinesLabel}</SectionLabel>
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 10 }}>
             {prefs.lines.map((line) => {
               const st = lineStatus(line, alerts, prefs);
               return (
-                <Card key={line} onPress={() => router.push('/route/' + encodeURIComponent(line))} accessibilityLabel={t.lineName(line)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <LineBullet id={line} size={36} />
-                  <View style={{ flex: 1, gap: 6 }}>
-                    <Text style={{ color: theme.text, fontSize: 17, fontWeight: '700' }}>{t.lineName(line)}</Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <Pill label={st.ok ? t.statusOk : st.label} ok={st.ok} />
-                      <Text style={{ color: theme.sec, fontSize: 13 }}>{st.alerts.length ? t.alertsOnLine(st.alerts.length) : t.noAlertsOnLine}</Text>
-                    </View>
+                <Card key={line} onPress={() => router.push('/route/' + encodeURIComponent(line))} accessibilityLabel={t.lineName(line)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+                  <LineBullet id={line} size={32} />
+                  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <Pill label={st.ok ? t.statusOk : st.label} ok={st.ok} />
+                    <Text style={{ color: theme.sec, fontSize: 13 }}>{st.alerts.length ? t.alertsOnLine(st.alerts.length) : t.noAlertsOnLine}</Text>
                   </View>
                   <Icon name="chevron" size={18} color={theme.sec} />
                 </Card>

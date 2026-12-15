@@ -9,10 +9,12 @@ import { kindLabel, isDisruption } from '../lib/mta';
 import { usePrefs } from '../lib/prefs';
 import { sendTo } from '../lib/send';
 import { strings } from '../lib/strings';
+import { clock } from '../lib/time';
 import { useTheme } from '../lib/theme';
 import { lineStatus } from '../lib/trip';
 
-function draftMessage({ alertId, line }, { byId, alerts }, prefs, t) {
+function draftMessage({ alertId, line, eta, via }, { byId, alerts }, prefs, t) {
+  if (eta && via) return t.msgEta(String(via), clock(Number(eta), prefs.lang));
   const alert = alertId ? byId(String(alertId)) : null;
   if (alert && isDisruption(alert.kind)) {
     const l = alert.lines.find((x) => prefs.lines.includes(x)) || alert.lines[0];
@@ -31,7 +33,7 @@ export default function ShareScreen() {
   const { prefs } = usePrefs();
   const t = strings(prefs);
   const alertsCtx = useAlerts();
-  const initial = useMemo(() => draftMessage({ alertId: params.alert, line: params.line }, alertsCtx, prefs, t), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const initial = useMemo(() => draftMessage({ alertId: params.alert, line: params.line, eta: params.eta, via: params.via }, alertsCtx, prefs, t), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [message, setMessage] = useState(initial);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState(prefs.contacts.length ? [prefs.contacts[0].id] : []);

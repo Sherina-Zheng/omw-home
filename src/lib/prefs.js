@@ -10,8 +10,8 @@ const DEFAULTS = {
   theme: 'warm',
   showOriginal: true,
   contacts: [], // { id, name, rel, via, handle, lang } — saved on this phone only
-  start: '', // station or place the rider usually leaves from
-  home: '', // home address or station, used for map directions
+  tripFrom: '', // station key (src/lib/stations.js) the rider usually leaves from
+  tripTo: '', // station key nearest home
 };
 
 const PrefsContext = createContext(null);
