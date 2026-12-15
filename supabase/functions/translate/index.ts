@@ -5,8 +5,12 @@
 // and no rider data is involved. Translations are stored in the
 // alert_translations table, so each alert version is translated once per language.
 //
-// Secrets (Supabase dashboard > Edge Functions > Secrets): ANTHROPIC_API_KEY.
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// Two translators, chosen by the secrets you set in Supabase
+// (Edge Functions > Secrets):
+//   DEEPL_API_KEY      free DeepL Developer plan, for testing (text only)
+//   ANTHROPIC_API_KEY  Claude, paid, adds a short title and "what it means"
+// If both are set, TRANSLATOR=claude or TRANSLATOR=deepl picks one; otherwise
+// DeepL is used. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY come from Supabase.
 
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -21,7 +25,13 @@ const TARGETS: Record<string, string> = {
 };
 const MAX_IDS = 20;
 
-const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
+const DEEPL_KEY = Deno.env.get("DEEPL_API_KEY") || "";
+const HAS_CLAUDE = Boolean(Deno.env.get("ANTHROPIC_API_KEY"));
+const PROVIDER = (Deno.env.get("TRANSLATOR") || (DEEPL_KEY ? "deepl" : "claude")).toLowerCase() === "claude" && HAS_CLAUDE
+  ? "claude"
+  : "deepl";
+const DEEPL_TARGET: Record<string, string> = { "zh-Hans": "ZH-HANS", "zh-Hant": "ZH-HANT", es: "ES" };
+const anthropic = HAS_CLAUDE ? new Anthropic() : null; // reads ANTHROPIC_API_KEY
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -101,9 +111,37 @@ For each alert, return:
 Keep station names, street names, and line names exactly as the MTA writes them in English, because riders have to match them to signs in the station. Keep line tokens in square brackets such as [7] or [F] unchanged. Keep times, dates and numbers accurate. Never add facts, advice or reassurance that the alert does not support. Return every alert you are given, using its id.`;
 }
 
+async function translateDeepL(alerts: Alert[], target: string) {
+  // Free API keys end in ":fx" and use the api-free host.
+  const host = DEEPL_KEY.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
+  const texts: string[] = [];
+  for (const a of alerts) texts.push(a.header, a.description || "");
+  const res = await fetch(host + "/v2/translate", {
+    method: "POST",
+    headers: { Authorization: "DeepL-Auth-Key " + DEEPL_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: texts.map((t) => t || " "),
+      source_lang: "EN",
+      target_lang: DEEPL_TARGET[target],
+      context: "Official New York City subway (MTA) service alerts for riders. Station and street names stay in English.",
+    }),
+  });
+  if (!res.ok) throw new Error("DeepL " + res.status);
+  const json = await res.json();
+  const out = json.translations || [];
+  return alerts.map((a, i) => ({
+    id: a.id,
+    title: "",
+    text: out[2 * i]?.text || "",
+    details: a.description ? out[2 * i + 1]?.text || "" : "",
+    meaning: "",
+  }));
+}
+
 async function translate(alerts: Alert[], target: string) {
+  if (PROVIDER === "deepl") return translateDeepL(alerts, target);
   const input = alerts.map((a) => ({ id: a.id, type: a.kind, text: a.header, details: a.description }));
-  const response = await anthropic.beta.messages.create({
+  const response = await anthropic!.beta.messages.create({
     model: MODEL,
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
@@ -138,6 +176,7 @@ Deno.serve(async (req) => {
       .from("alert_translations")
       .select("alert_id, updated_at, title, text, details, meaning")
       .eq("target", target)
+      .eq("provider", PROVIDER)
       .in("alert_id", alerts.map((a) => a.id));
     if (error) throw error;
 
@@ -156,7 +195,7 @@ Deno.serve(async (req) => {
         const it = items.find((x: any) => x.id === a.id);
         if (!it || !it.text) continue;
         out[a.id] = { updatedAt: a.updatedAt, title: it.title, text: it.text, details: it.details, meaning: it.meaning };
-        fresh.push({ alert_id: a.id, updated_at: a.updatedAt, target, title: it.title, text: it.text, details: it.details, meaning: it.meaning });
+        fresh.push({ alert_id: a.id, updated_at: a.updatedAt, target, provider: PROVIDER, title: it.title, text: it.text, details: it.details, meaning: it.meaning });
       }
       if (fresh.length > 0) await db.from("alert_translations").upsert(fresh);
     }

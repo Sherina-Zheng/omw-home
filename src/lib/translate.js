@@ -3,7 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Our own Supabase function. The phone sends only alert ids and the target
 // language; the function reads the alert text from the MTA feed itself.
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
+// The publishable (public) key from Supabase > Settings > API Keys.
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '';
 const CACHE_KEY = 'omw-home/translations/v1';
 const MAX_CACHED = 400;
 

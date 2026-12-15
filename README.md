@@ -19,7 +19,7 @@
 ```
 手机  ──（通知编号 + 目标语言）──▶  我们的 Supabase 函数  ──▶  MTA 官方数据（读原文）
                                        │
-                                       └──（MTA 通知原文）──▶  Claude（翻译）
+                                       └──（MTA 通知原文）──▶  DeepL 或 Claude（翻译）
 ```
 
 - 手机只发送通知编号和语言，不发送任何个人信息。
@@ -30,20 +30,15 @@
 ## 一次性设置翻译（在 Supabase 网页上操作）
 
 1. 在 supabase.com 新建一个项目（和 Boop 分开）。
-2. 打开 **SQL Editor**，把 `supabase/schema.sql` 的内容粘贴进去，运行。
-3. 打开 **Edge Functions**，新建一个函数，名字填 `translate`，把 `supabase/functions/translate/index.ts` 的内容粘贴进去，部署。
-4. 在 Edge Functions 的 **Secrets** 里加一项：名字 `ANTHROPIC_API_KEY`，值是你在 Claude Console（platform.claude.com）里创建的 API key。不要把这个 key 发到聊天里，也不要放进代码。
-5. 在项目的 **Settings → API** 里复制 Project URL 和 anon key。在 `omw-home` 文件夹里新建 `.env` 文件（参考 `.env.example`）：
+2. 左边栏 **SQL Editor** → 新建查询，粘贴 `supabase/schema.sql` 的全部内容，点 **Run**。
+3. 在 deepl.com 注册免费的 DeepL API（Developer 方案），复制 API key。
+4. 左边栏 **Edge Functions** → **Secrets**，加一项：名字 `DEEPL_API_KEY`，值是 DeepL 的 key。
+5. **Edge Functions** → **Deploy a new function** → **Via Editor**，函数名填 `translate`，删掉示例代码，粘贴 `supabase/functions/translate/index.ts` 的全部内容，点 **Deploy function**。
+6. 打开这个函数的设置，把 JWT 验证（Verify JWT）关掉。这个函数不需要登录。
+7. **Settings → API Keys** 里复制 Project URL 和 publishable key，在 `omw-home` 文件夹建 `.env` 文件（参考 `.env.example`）。
+8. 重新运行 `npx expo start --tunnel ngrok --clear`。
 
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=你的 Project URL
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=你的 anon key
-   ```
-
-   anon key 本来就是公开用的；`.env` 不会被上传到 GitHub。
-6. 重新启动 `npx expo start --tunnel ngrok --clear`。
-
-翻译用的模型写在 `index.ts` 第一段的 `MODEL`。
+正式上线想换成 Claude：在 Secrets 里加 `ANTHROPIC_API_KEY` 和 `TRANSLATOR=claude`。之前的 DeepL 译文会保留，Claude 会重新翻译并多给「标题」和「对你意味着什么」。
 
 ## 在你的 Mac 上运行
 
