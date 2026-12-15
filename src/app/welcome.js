@@ -1,13 +1,14 @@
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../components/Screen';
+import { Icon } from '../components/Icon';
 import { usePrefs } from '../lib/prefs';
 import { theme } from '../lib/theme';
 
 const LANGS = [
   { id: 'zh', native: '中文', note: '简体 · 繁體' },
-  { id: 'en', native: 'English', note: 'Alerts in plain English' },
-  { id: 'es', native: 'Español', note: 'Avisos en español' },
+  { id: 'en', native: 'English' },
+  { id: 'es', native: 'Español' },
 ];
 
 export default function Welcome() {
@@ -37,16 +38,16 @@ export default function Welcome() {
             >
               <View>
                 <Text style={{ color: theme.text, fontSize: 22, fontWeight: '700' }}>{l.native}</Text>
-                <Text style={{ color: theme.sec, fontSize: 14 }}>{l.note}</Text>
+                {l.note ? <Text style={{ color: theme.sec, fontSize: 14 }}>{l.note}</Text> : null}
               </View>
-              {on ? <Text style={{ color: theme.accent, fontSize: 22, fontWeight: '700' }}>✓</Text> : null}
+              {on ? <Icon name="check" size={24} color={theme.accent} strokeWidth={2.4} /> : null}
             </Pressable>
           );
         })}
       </View>
       <View style={{ flex: 1 }} />
       <Text style={{ color: theme.sec, fontSize: 14, lineHeight: 21, marginBottom: 12 }}>
-        信息来源于纽约地铁官方。我们为您提供直译服务。{'\n'}Alerts come straight from the MTA.
+        信息来源于纽约地铁官方。我们为您提供直译服务。{'\n'}Alerts come straight from the official MTA.
       </Text>
       <Pressable
         accessibilityRole="button"

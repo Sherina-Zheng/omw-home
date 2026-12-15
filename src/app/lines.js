@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../components/Screen';
+import { Icon } from '../components/Icon';
 import { LineBullet } from '../components/LineBullet';
 import { LINE_ROWS } from '../lib/lines';
 import { usePrefs } from '../lib/prefs';
@@ -23,7 +24,7 @@ export default function PickLines() {
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable accessibilityRole="button" accessibilityLabel="返回" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} style={{ width: 44, height: 44, justifyContent: 'center' }}>
-          <Text style={{ color: theme.text, fontSize: 28 }}>‹</Text>
+          <Icon name="back" size={24} color={theme.text} />
         </Pressable>
         {prefs.lang === 'zh' ? (
           <Pressable
@@ -33,7 +34,7 @@ export default function PickLines() {
             style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}
           >
             <Text style={{ fontSize: 17, fontWeight: '700', color: prefs.script === 'hant' ? theme.muted : theme.accent }}>简</Text>
-            <Text style={{ fontSize: 14, color: theme.sec }}>⇄</Text>
+            <Icon name="swap" size={16} color={theme.sec} />
             <Text style={{ fontSize: 17, fontWeight: '700', color: prefs.script === 'hant' ? theme.accent : theme.muted }}>繁</Text>
           </Pressable>
         ) : null}
@@ -52,9 +53,14 @@ export default function PickLines() {
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={id + ' line'}
                   onPress={() => toggle(id)}
-                  style={{ borderRadius: 34, borderWidth: 3, borderColor: on ? '#FFFFFF' : 'transparent', padding: 1, opacity: on || picked.length === 0 ? 1 : 0.75 }}
+                  style={{ opacity: on || picked.length === 0 ? 1 : 0.8 }}
                 >
-                  <LineBullet id={id} size={56} />
+                  <LineBullet id={id} size={60} ring={on ? '#FFFFFF' : 'rgba(255,255,255,0.22)'} />
+                  {on ? (
+                    <View style={{ position: 'absolute', right: -5, top: -5 }}>
+                      <Icon name="checkBadge" size={20} color={theme.ground} />
+                    </View>
+                  ) : null}
                 </Pressable>
               );
             })}

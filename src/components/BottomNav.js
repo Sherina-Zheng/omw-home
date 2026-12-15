@@ -2,18 +2,19 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../lib/theme';
+import { Icon } from './Icon';
 
 const TABS = [
-  { key: 'alerts', href: '/alerts', glyph: '◉' },
-  { key: 'home', href: '/home', glyph: '➤' },
-  { key: 'settings', href: '/settings', glyph: '⚙' },
+  { key: 'alerts', href: '/alerts', icon: 'bell' },
+  { key: 'home', href: '/home', icon: 'plane' },
+  { key: 'settings', href: '/settings', icon: 'settings' },
 ];
 
 export function BottomNav({ active, labels }) {
   const insets = useSafeAreaInsets();
   return (
     <View
-      style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: theme.border, backgroundColor: theme.ground, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: 24, gap: 8 }}
+      style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: theme.border, backgroundColor: theme.ground, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16), paddingHorizontal: 24, gap: 8 }}
     >
       {TABS.map((t) => {
         const on = t.key === active;
@@ -24,9 +25,9 @@ export function BottomNav({ active, labels }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => { if (!on) router.replace(t.href); }}
-            style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2 }}
+            style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 4 }}
           >
-            <Text style={{ color, fontSize: 20 }}>{t.glyph}</Text>
+            <Icon name={t.icon} size={24} color={color} />
             <Text style={{ color, fontSize: 12, fontWeight: '600' }}>{labels[t.key]}</Text>
           </Pressable>
         );
