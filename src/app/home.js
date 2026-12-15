@@ -6,7 +6,7 @@ import { LineBullet } from '../components/LineBullet';
 import { RouteBullets } from '../components/RouteBullets';
 import { Icon } from '../components/Icon';
 import { QuickLang, QuickLangBar } from '../components/QuickLang';
-import { Card, Pill, PrimaryButton, SectionLabel } from '../components/ui';
+import { Card, Pill, SectionLabel } from '../components/ui';
 import { useAlerts } from '../lib/alerts';
 import { usePrefs } from '../lib/prefs';
 import { placeByKey, zhName } from '../lib/stations';
@@ -121,10 +121,6 @@ export default function Home() {
             })}
           </View>
 
-          <Card style={{ marginTop: 20, gap: 12 }}>
-            <Text style={{ color: theme.text, fontSize: 16, lineHeight: 23 }}>{t.homeShareText}</Text>
-            <PrimaryButton icon="send" label={t.shareCta} onPress={() => router.push('/share')} />
-          </Card>
         </ScrollView>
       </Screen>
       <BottomNav active="home" labels={{ alerts: t.tabAlerts, home: t.tabHome, settings: t.tabSettings }} />
