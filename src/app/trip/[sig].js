@@ -5,7 +5,8 @@ import { LineBullet } from '../../components/LineBullet';
 import { RouteBullets } from '../../components/RouteBullets';
 import { Icon } from '../../components/Icon';
 import { AlertText } from '../../components/AlertText';
-import { BackHeader, Card, Pill, PrimaryButton, SectionLabel } from '../../components/ui';
+import { BackHeader, Card, Pill, PrimaryButton, SecondaryButton, SectionLabel } from '../../components/ui';
+import { routeWarnings } from '../../lib/planner';
 import { useAlerts } from '../../lib/alerts';
 import { usePrefs } from '../../lib/prefs';
 import { stationLabel } from '../../lib/stations';
@@ -80,6 +81,7 @@ export default function TripDetail() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 4, paddingBottom: 24, gap: 4 }}>
         <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 32, fontWeight: '700' }}>{t.aboutMin(minutesFromNow(option.arrive))}</Text>
         <Text style={{ color: theme.sec, fontSize: 15 }}>{t.arriveAt(clock(option.arrive, L)) + ' · ' + t.liveNote}</Text>
+        {routeWarnings(option, t).map((w) => <Text key={w} style={{ color: theme.accent, fontSize: 15, fontWeight: '600', marginTop: 4 }}>{'⚠︎ ' + w}</Text>)}
 
         {st && st.worst ? (
           <Card onPress={() => router.push('/alert/' + encodeURIComponent(st.worst.id))} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -114,8 +116,9 @@ export default function TripDetail() {
         ))}
         <Text style={{ color: theme.muted, fontSize: 12, marginTop: 8 }}>{t.realtimeSource}</Text>
       </ScrollView>
-      <View style={{ paddingBottom: 32 }}>
+      <View style={{ paddingBottom: 32, gap: 10 }}>
         <PrimaryButton icon="send" label={t.shareEta} onPress={() => router.push({ pathname: '/share', params: { eta: String(option.arrive), via: option.lines.join('/') } })} />
+        <SecondaryButton icon="check" label={t.imHome} onPress={() => router.push({ pathname: '/share', params: { arrived: '1' } })} />
       </View>
     </Screen>
   );

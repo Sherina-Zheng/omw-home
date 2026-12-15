@@ -14,7 +14,8 @@ import { clock } from '../lib/time';
 import { useTheme } from '../lib/theme';
 import { lineStatus } from '../lib/trip';
 
-function draftMessage({ alertId, line, eta, via }, { byId, alerts }, prefs, t) {
+function draftMessage({ alertId, line, eta, via, arrived }, { byId, alerts }, prefs, t) {
+  if (arrived) return t.msgArrived;
   if (eta && via) return t.msgEta(String(via), clock(Number(eta), prefs.lang));
   const alert = alertId ? byId(String(alertId)) : null;
   if (alert && isDisruption(alert.kind)) {
@@ -34,12 +35,14 @@ export default function ShareScreen() {
   const { prefs } = usePrefs();
   const t = strings(prefs);
   const alertsCtx = useAlerts();
-  const initial = useMemo(() => draftMessage({ alertId: params.alert, line: params.line, eta: params.eta, via: params.via }, alertsCtx, prefs, t), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const initial = useMemo(() => draftMessage({ alertId: params.alert, line: params.line, eta: params.eta, via: params.via, arrived: params.arrived }, alertsCtx, prefs, t), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [message, setMessage] = useState(initial);
   const [editing, setEditing] = useState(false);
-  const [selected, setSelected] = useState(prefs.contacts.length ? [prefs.contacts[0].id] : []);
+  const arrived = Boolean(params.arrived);
+  // "I'm home" goes to everyone by default; other messages to the first contact.
+  const [selected, setSelected] = useState(arrived ? prefs.contacts.map((c) => c.id) : prefs.contacts.length ? [prefs.contacts[0].id] : []);
   const [sent, setSent] = useState([]);
-  const [withLoc, setWithLoc] = useState(Boolean(prefs.shareLocation));
+  const [withLoc, setWithLoc] = useState(!arrived && Boolean(prefs.shareLocation));
   const [loc, setLoc] = useState({ status: 'idle' }); // idle | working | ok | denied | failed
 
   const getLocation = async () => {

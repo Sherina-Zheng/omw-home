@@ -6,7 +6,8 @@ import { LineBullet } from '../components/LineBullet';
 import { RouteBullets } from '../components/RouteBullets';
 import { Icon } from '../components/Icon';
 import { QuickLang, QuickLangBar } from '../components/QuickLang';
-import { Card, Pill, SectionLabel } from '../components/ui';
+import { Card, Pill, SecondaryButton, SectionLabel } from '../components/ui';
+import { isLateNight, routeWarnings } from '../lib/planner';
 import { useAlerts } from '../lib/alerts';
 import { usePrefs } from '../lib/prefs';
 import { placeByKey, zhName } from '../lib/stations';
@@ -63,6 +64,7 @@ export default function Home() {
           </Card>
 
           <SectionLabel>{t.recommended}</SectionLabel>
+          {from && to && isLateNight() ? <Text style={{ color: theme.sec, fontSize: 13, lineHeight: 19, marginBottom: 8 }}>{t.nightNote}</Text> : null}
           {!from || !to ? (
             <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.needStations}</Text>
           ) : plan.status === 'loading' ? (
@@ -78,6 +80,7 @@ export default function Home() {
             <View style={{ gap: 12 }}>
               {plan.options.map((o, idx) => {
                 const st = routeStatus(o.lines, alerts, prefs);
+                const warn = routeWarnings(o, t);
                 return (
                   <Card key={o.sig} onPress={() => router.push('/trip/' + encodeURIComponent(o.sig))} style={{ gap: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -97,12 +100,17 @@ export default function Home() {
                         {(o.legs.length === 1 ? t.direct : t.transferOnce) + ' · ' + t.nextFirst + ' ' + t.nextIn(minutesFromNow(o.depart)) + ' · ' + t.arriveAt(clock(o.arrive, prefs.lang))}
                       </Text>
                     </View>
+                    {warn.length ? <Text style={{ color: theme.accent, fontSize: 13, fontWeight: '600' }}>{'⚠︎ ' + warn.join(' · ')}</Text> : null}
                   </Card>
                 );
               })}
               <Text style={{ color: theme.muted, fontSize: 12 }}>{t.realtimeSource}</Text>
             </View>
           )}
+
+          <View style={{ marginTop: 16 }}>
+            <SecondaryButton icon="check" label={t.imHome} onPress={() => router.push({ pathname: '/share', params: { arrived: '1' } })} />
+          </View>
 
           <SectionLabel>{t.myLinesLabel}</SectionLabel>
           <View style={{ gap: 10 }}>

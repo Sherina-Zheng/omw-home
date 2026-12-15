@@ -81,7 +81,7 @@ export function planTrips({ fromIds, toIds, trips, now = Date.now() / 1000 }) {
     g.sort((a, b) => a.arrive - b.arrive);
     const best = g[0];
     const next = [...new Set(g.map((o) => o.depart))].sort((a, b) => a - b).slice(0, NEXT_COUNT);
-    return { ...best, next, lines: best.legs.map((l) => l.line) };
+    return { ...best, next, lines: best.legs.map((l) => l.line), ...hints(best, next) };
   });
   options.sort((a, b) => a.arrive - b.arrive);
 
@@ -99,6 +99,35 @@ export function planTrips({ fromIds, toIds, trips, now = Date.now() / 1000 }) {
   const keep = new Set(options.filter((o) => o.legs.length === 1));
   for (const o of options) if (keep.size < MAX_OPTIONS) keep.add(o);
   return options.filter((o) => keep.has(o));
+}
+
+// Late-night hints: how long the next train after this one is, and how much
+// time there is to change trains (after walking between platforms).
+function hints(opt, next) {
+  const out = { missWait: next.length > 1 ? Math.round((next[1] - next[0]) / 60) : null, changeWait: null, changeSpare: null };
+  if (opt.legs.length === 2) {
+    const [a, b] = opt.legs;
+    out.changeWait = Math.round((b.dep - a.arr) / 60);
+    out.changeSpare = Math.round((b.dep - a.arr - transferSeconds(a.toId, b.fromId)) / 60);
+  }
+  return out;
+}
+
+export const LONG_WAIT_MIN = 12;
+export const TIGHT_CHANGE_MIN = 2;
+
+// Short warnings for one route option, in the rider's language.
+export function routeWarnings(o, t) {
+  const w = [];
+  if (o.changeSpare !== null && o.changeSpare <= TIGHT_CHANGE_MIN) w.push(t.tightChange(Math.max(1, o.changeWait)));
+  else if (o.changeWait !== null && o.changeWait >= LONG_WAIT_MIN) w.push(t.longChange(o.changeWait));
+  if (o.missWait !== null && o.missWait >= LONG_WAIT_MIN) w.push(t.missWait(o.missWait));
+  return w;
+}
+
+export function isLateNight(d = new Date()) {
+  const h = d.getHours();
+  return h >= 23 || h < 5;
 }
 
 export function isTransfer(a, b) {

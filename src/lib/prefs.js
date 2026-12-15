@@ -15,6 +15,8 @@ const DEFAULTS = {
   tripTo: '', // station key nearest home
   seenQuickLangTip: false,
   shareLocation: false, // default for "attach my location" when sending a message
+  remindOn: false, // daily departure reminder (local notification)
+  remindAt: '23:30',
 };
 
 const PrefsContext = createContext(null);
