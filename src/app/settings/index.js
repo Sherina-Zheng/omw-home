@@ -10,7 +10,8 @@ import { usePrefs } from '../../lib/prefs';
 import { strings } from '../../lib/strings';
 import { themeName, useTheme } from '../../lib/theme';
 import { LANG_OPTIONS, langOptionId } from '../../lib/langs';
-import { askPermission, shiftTime } from '../../lib/reminder';
+import { askPermission } from '../../lib/reminder';
+import { TimeSelect } from '../../components/TimeSelect';
 
 const C_LANG = { zh: '中文', en: 'English', es: 'Español' };
 
@@ -45,18 +46,7 @@ export default function Settings() {
 
           <SectionLabel>{t.secRemind}</SectionLabel>
           <SwitchRow label={t.remindRow} value={prefs.remindOn} onChange={toggleRemind} />
-          {prefs.remindOn ? (
-            <View style={{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Text style={{ color: theme.text, fontSize: 16, flex: 1 }}>{t.remindAt}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={t.remindEarlier} onPress={() => update({ remindAt: shiftTime(prefs.remindAt, -15) })} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.selected }}>
-                <Text style={{ color: theme.text, fontSize: 22, fontWeight: '600' }}>−</Text>
-              </Pressable>
-              <Text style={{ color: theme.text, fontSize: 20, fontWeight: '700', minWidth: 64, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{prefs.remindAt}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={t.remindLater} onPress={() => update({ remindAt: shiftTime(prefs.remindAt, 15) })} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.selected }}>
-                <Text style={{ color: theme.text, fontSize: 22, fontWeight: '600' }}>+</Text>
-              </Pressable>
-            </View>
-          ) : null}
+          {prefs.remindOn ? <TimeSelect label={t.remindAt} value={prefs.remindAt} onChange={(v) => update({ remindAt: v })} /> : null}
           <Text style={{ color: remindDenied ? theme.accent : theme.muted, fontSize: 12 }}>{remindDenied ? t.remindDenied : t.remindNote}</Text>
 
           <SectionLabel>{t.secContacts}</SectionLabel>
