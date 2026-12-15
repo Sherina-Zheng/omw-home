@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Screen } from '../components/Screen';
+import { LineBullet } from '../components/LineBullet';
+import { LINE_ROWS } from '../lib/lines';
+import { usePrefs } from '../lib/prefs';
+import { strings } from '../lib/strings';
+import { theme } from '../lib/theme';
+
+export default function PickLines() {
+  const { prefs, update } = usePrefs();
+  const [picked, setPicked] = useState(prefs.lines.length ? prefs.lines : []);
+  const t = strings(prefs);
+  const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
+  const finish = () => {
+    update({ lines: picked, onboarded: true });
+    router.replace('/alerts');
+  };
+
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="返回" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} style={{ width: 44, height: 44, justifyContent: 'center' }}>
+          <Text style={{ color: theme.text, fontSize: 28 }}>‹</Text>
+        </Pressable>
+        {prefs.lang === 'zh' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={prefs.script === 'hant' ? '切換為简体' : '切换为繁體'}
+            onPress={() => update({ script: prefs.script === 'hant' ? 'hans' : 'hant' })}
+            style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+          >
+            <Text style={{ fontSize: 17, fontWeight: '700', color: prefs.script === 'hant' ? theme.muted : theme.accent }}>简</Text>
+            <Text style={{ fontSize: 14, color: theme.sec }}>⇄</Text>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: prefs.script === 'hant' ? theme.accent : theme.muted }}>繁</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 30, fontWeight: '700', marginTop: 12 }}>{t.pickLinesTitle}</Text>
+      <Text style={{ color: theme.sec, fontSize: 16, lineHeight: 24, marginTop: 10 }}>{t.pickLinesSub}</Text>
+      <ScrollView style={{ flex: 1, marginTop: 16 }} contentContainerStyle={{ gap: 14, paddingVertical: 8 }} indicatorStyle="white" persistentScrollbar>
+        {LINE_ROWS.map((row) => (
+          <View key={row.join('')} style={{ flexDirection: 'row', gap: 14 }}>
+            {row.map((id) => {
+              const on = picked.includes(id);
+              return (
+                <Pressable
+                  key={id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={id + ' line'}
+                  onPress={() => toggle(id)}
+                  style={{ borderRadius: 34, borderWidth: 3, borderColor: on ? '#FFFFFF' : 'transparent', padding: 1, opacity: on || picked.length === 0 ? 1 : 0.75 }}
+                >
+                  <LineBullet id={id} size={56} />
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+      </ScrollView>
+      <Text style={{ color: theme.sec, fontSize: 15, marginVertical: 14 }}>{t.picked(picked.length)}</Text>
+      <Pressable
+        accessibilityRole="button"
+        disabled={picked.length === 0}
+        onPress={finish}
+        style={{ height: 56, borderRadius: 14, backgroundColor: theme.accent, opacity: picked.length ? 1 : 0.5, alignItems: 'center', justifyContent: 'center', marginBottom: 32 }}
+      >
+        <Text style={{ color: theme.onAccent, fontSize: 18, fontWeight: '700' }}>{t.done}</Text>
+      </Pressable>
+    </Screen>
+  );
+}
