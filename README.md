@@ -20,7 +20,8 @@
 cd ~/Desktop
 git clone <这个仓库的地址> omw-home
 cd omw-home
-npx expo install --fix
+npm install --legacy-peer-deps
+npx expo install --fix -- --legacy-peer-deps
 npx expo start
 ```
 
@@ -31,6 +32,7 @@ npx expo start
 ```bash
 cd ~/Desktop/omw-home
 git pull
+npm install --legacy-peer-deps
 npx expo start
 ```
 
