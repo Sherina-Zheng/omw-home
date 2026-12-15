@@ -52,6 +52,20 @@ npx expo start --tunnel ngrok --clear
 
 用 iPhone 相机扫二维码，在 Expo Go 里打开。手机和电脑不在同一个网络也可以（tunnel 模式）。
 
+## 上线到 App Store（需要 Apple 开发者账号）
+
+1. 安装打包工具并登录 Expo 账号：`npm install -g eas-cli && eas login`
+2. 在项目里第一次连接 EAS：`cd ~/Desktop/omw-home && eas init`
+3. `.env` 不会被上传去打包，所以要把两个公开设置告诉 EAS（值和 `.env` 里一样；这两个是公开的，不是密钥）：
+   - `eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value <你的 Project URL> --visibility plaintext`
+   - `eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_KEY --value <你的 publishable key> --visibility plaintext`
+   - 内测版（preview）也要各加一次，把 `production` 换成 `preview`。
+4. 打包 iPhone 正式版：`eas build --platform ios --profile production`（第一次会让你登录 Apple 账号，证书由 EAS 自动处理）。
+5. 上传到 App Store Connect / TestFlight：`eas submit --platform ios`
+6. 隐私政策网页在 `docs/privacy.html`。在 GitHub 仓库 Settings → Pages 里选 main 分支的 `/docs` 文件夹，网址会是 `https://sherina-zheng.github.io/omw-home/privacy.html`。
+
+App ID（bundle identifier）是 `com.omwhome.app`。
+
 ## 代码在哪里
 
 - `src/app/` 每个文件是一个页面（expo-router）
