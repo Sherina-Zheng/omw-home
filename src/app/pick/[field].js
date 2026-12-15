@@ -5,7 +5,7 @@ import { Screen } from '../../components/Screen';
 import { LineBullet } from '../../components/LineBullet';
 import { BackHeader } from '../../components/ui';
 import { usePrefs } from '../../lib/prefs';
-import { searchPlaces } from '../../lib/stations';
+import { searchPlaces, zhName } from '../../lib/stations';
 import { strings } from '../../lib/strings';
 import { useTheme } from '../../lib/theme';
 
@@ -45,6 +45,7 @@ export default function PickStation() {
         contentContainerStyle={{ paddingBottom: 24 }}
         renderItem={({ item }) => {
           const on = item.key === current;
+          const zh = zhName(item.name, prefs);
           return (
             <Pressable
               accessibilityRole="button"
@@ -52,7 +53,8 @@ export default function PickStation() {
               onPress={() => pick(item.key)}
               style={{ minHeight: 60, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border, gap: 6 }}
             >
-              <Text style={{ color: on ? theme.accent : theme.text, fontSize: 17, fontWeight: '600' }}>{item.name}</Text>
+              <Text style={{ color: on ? theme.accent : theme.text, fontSize: 17, fontWeight: '600' }}>{zh || item.name}</Text>
+              {zh ? <Text style={{ color: theme.sec, fontSize: 13, marginTop: -4 }}>{item.name}</Text> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
                 {item.lines.map((l) => <LineBullet key={l} id={l} size={22} />)}
               </View>

@@ -10,6 +10,7 @@ const PATHS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   swap: ['M4 8h15l-4-4', 'M20 16H5l4 4'],
   chevron: ['M9 5l7 7-7 7'],
+  globe: ['M3 12h18', 'M12 3a14 14 0 010 18', 'M12 3a14 14 0 000 18'],
   swapV: ['M8 4v16l-4-4', 'M16 20V4l4 4'],
   send: ['M4 11l16-7-7 16-2-7z'],
   route: ['M6 4v10a4 4 0 004 4h8', 'M15 15l3 3-3 3'],
@@ -32,6 +33,7 @@ export function Icon({ name, size = 24, color = '#FFFFFF', strokeWidth = 2 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {(PATHS[name] || []).map((d) => <Path key={d} d={d} />)}
+      {name === 'globe' ? <Circle cx="12" cy="12" r="9" /> : null}
       {name === 'settings' ? (
         <>
           <Circle cx="14" cy="8" r="3" />

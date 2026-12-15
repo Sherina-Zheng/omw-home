@@ -52,7 +52,7 @@ export function Row({ label, value, onPress, children }) {
       onPress={onPress}
       style={{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
     >
-      {children || <Text style={{ color: theme.text, fontSize: 16, flexShrink: 1 }}>{label}</Text>}
+      <View style={{ flex: 1 }}>{children || <Text style={{ color: theme.text, fontSize: 16 }}>{label}</Text>}</View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         {value ? <Text style={{ color: theme.sec, fontSize: 15 }}>{value}</Text> : null}
         <Icon name="chevron" size={18} color={theme.sec} />
@@ -64,8 +64,8 @@ export function Row({ label, value, onPress, children }) {
 export function SwitchRow({ label, value, onChange }) {
   const theme = useTheme();
   return (
-    <View style={{ minHeight: 56, paddingHorizontal: 16, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <Text style={{ color: theme.text, fontSize: 16, flexShrink: 1 }}>{label}</Text>
+    <View style={{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Text style={{ color: theme.text, fontSize: 16, flex: 1 }}>{label}</Text>
       <Switch
         accessibilityLabel={label}
         value={value}
@@ -73,6 +73,7 @@ export function SwitchRow({ label, value, onChange }) {
         trackColor={{ true: theme.accent, false: theme.off }}
         thumbColor={value ? theme.onAccent : '#FFFFFF'}
         ios_backgroundColor={theme.off}
+        style={{ flexShrink: 0 }}
       />
     </View>
   );

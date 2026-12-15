@@ -53,3 +53,7 @@ export function normalizeRouteId(id) {
   const up = String(id).toUpperCase();
   return FEED_ALIASES[up] || up;
 }
+
+export function isKnownLine(id) {
+  return Boolean(LINE_COLOR[normalizeRouteId(id)]);
+}

@@ -10,9 +10,9 @@ import { LANG_OPTIONS, langOptionId } from '../../lib/langs';
 
 export default function LanguageSetting() {
   const theme = useTheme();
-  const { prefs, update } = usePrefs();
+  const { prefs, basePrefs, updateLang } = usePrefs();
   const t = strings(prefs);
-  const current = langOptionId(prefs);
+  const current = langOptionId(basePrefs);
   return (
     <Screen>
       <BackHeader title={t.langTitle} label={t.back} fallback="/settings" />
@@ -24,7 +24,7 @@ export default function LanguageSetting() {
               key={o.id}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              onPress={() => update({ lang: o.lang, script: o.script })}
+              onPress={() => updateLang({ lang: o.lang, script: o.script })}
               style={{ minHeight: 72, paddingHorizontal: 20, borderRadius: 16, borderWidth: 2, borderColor: on ? theme.accent : theme.border, backgroundColor: on ? theme.selected : theme.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
             >
               <View>

@@ -1,7 +1,8 @@
-import { createContext, createElement, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY = 'omw-home/prefs/v1';
+export const QUICK_LANG_MS = 5 * 60 * 1000; // quick language switch lasts 5 minutes
 const DEFAULTS = {
   onboarded: false,
   lang: 'zh',
@@ -12,6 +13,8 @@ const DEFAULTS = {
   contacts: [], // { id, name, rel, via, handle, lang } — saved on this phone only
   tripFrom: '', // station key (src/lib/stations.js) the rider usually leaves from
   tripTo: '', // station key nearest home
+  seenQuickLangTip: false,
+  shareLocation: false, // default for "attach my location" when sending a message
 };
 
 const PrefsContext = createContext(null);
@@ -29,6 +32,16 @@ export function PrefsProvider({ children }) {
       .finally(() => setReady(true));
   }, []);
 
+  // Quick language switch: a temporary language kept in memory only.
+  const [temp, setTemp] = useState(null); // { lang, script, until }
+  useEffect(() => {
+    if (!temp) return undefined;
+    const t = setTimeout(() => setTemp(null), Math.max(0, temp.until - Date.now()));
+    return () => clearTimeout(t);
+  }, [temp]);
+  const setTempLang = useCallback((lang, script) => setTemp({ lang, script, until: Date.now() + QUICK_LANG_MS }), []);
+  const clearTempLang = useCallback(() => setTemp(null), []);
+
   const value = useMemo(() => {
     const update = (patch) =>
       setPrefs((prev) => {
@@ -36,8 +49,14 @@ export function PrefsProvider({ children }) {
         AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
         return next;
       });
-    return { prefs, ready, update };
-  }, [prefs, ready]);
+    // Changing the language for good (settings, welcome) ends any quick switch.
+    const updateLang = (patch) => {
+      setTemp(null);
+      update(patch);
+    };
+    const shown = temp ? { ...prefs, lang: temp.lang, script: temp.script } : prefs;
+    return { prefs: shown, basePrefs: prefs, ready, update, updateLang, quickLang: temp, setTempLang, clearTempLang };
+  }, [prefs, ready, temp, setTempLang, clearTempLang]);
 
   return createElement(PrefsContext.Provider, { value }, children);
 }

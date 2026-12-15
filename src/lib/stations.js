@@ -1,4 +1,5 @@
 import data from '../data/stations.json';
+import ZH from '../data/stationNamesZh.json'; // English name -> [Simplified, Traditional]
 
 // Official MTA static GTFS (stops, transfers), trimmed to what the app needs.
 // Each station: n = name, c = complex number, r = lines, la/lo = position.
@@ -63,13 +64,32 @@ export function transferSeconds(a, b) {
   return a === b ? 120 : 300;
 }
 
+// Chinese name of a station, for Chinese mode only. Signs in the station are in
+// English, so screens show the English name next to it.
+export function zhName(name, prefs) {
+  if (!prefs || prefs.lang !== 'zh') return null;
+  const z = ZH[name];
+  return z ? (prefs.script === 'hant' ? z[1] : z[0]) : null;
+}
+
+// One-line label for sentences: "时代广场-42街 (Times Sq-42 St)".
+export function nameLabel(name, prefs) {
+  const z = zhName(name, prefs);
+  return z ? z + ' (' + name + ')' : name;
+}
+
+export function stationLabel(id, prefs) {
+  return nameLabel(stationName(id), prefs);
+}
+
 export function searchPlaces(query) {
   const q = query.trim().toLowerCase();
   if (!q) return PLACES;
   const words = q.split(/\s+/);
   const lineQuery = q.toUpperCase();
   return PLACES.filter((p) => {
-    const name = p.name.toLowerCase();
+    const z = ZH[p.name];
+    const name = (p.name + ' ' + (z ? z.join(' ') : '')).toLowerCase();
     return words.every((w) => name.includes(w)) || p.lines.includes(lineQuery);
   });
 }

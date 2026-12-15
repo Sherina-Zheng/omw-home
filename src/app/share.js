@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../components/Screen';
 import { Icon } from '../components/Icon';
-import { Avatar, BackHeader, PrimaryButton, SectionLabel } from '../components/ui';
+import { Avatar, BackHeader, PrimaryButton, SectionLabel, SwitchRow } from '../components/ui';
 import { useAlerts } from '../lib/alerts';
 import { kindLabel, isDisruption } from '../lib/mta';
 import { usePrefs } from '../lib/prefs';
 import { sendTo } from '../lib/send';
+import { currentPosition, mapLink } from '../lib/location';
 import { strings } from '../lib/strings';
 import { clock } from '../lib/time';
 import { useTheme } from '../lib/theme';
@@ -38,6 +39,25 @@ export default function ShareScreen() {
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState(prefs.contacts.length ? [prefs.contacts[0].id] : []);
   const [sent, setSent] = useState([]);
+  const [withLoc, setWithLoc] = useState(Boolean(prefs.shareLocation));
+  const [loc, setLoc] = useState({ status: 'idle' }); // idle | working | ok | denied | failed
+
+  const getLocation = async () => {
+    setLoc({ status: 'working' });
+    try {
+      const p = await currentPosition();
+      const next = { status: 'ok', pos: p, at: Date.now() };
+      setLoc(next);
+      return next;
+    } catch (e) {
+      const next = { status: e && e.message === 'denied' ? 'denied' : 'failed' };
+      setLoc(next);
+      return next;
+    }
+  };
+  useEffect(() => {
+    if (withLoc && loc.status === 'idle') getLocation();
+  }, [withLoc]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const queue = prefs.contacts.filter((c) => selected.includes(c.id) && !sent.includes(c.id));
@@ -45,7 +65,13 @@ export default function ShareScreen() {
   const sendNext = async () => {
     if (!next) return router.back();
     try {
-      await sendTo(next, message.trim());
+      let body = message.trim();
+      if (withLoc) {
+        // Read the position fresh if the last one is more than a minute old.
+        const l = loc.status === 'ok' && Date.now() - loc.at < 60 * 1000 ? loc : await getLocation();
+        if (l.status === 'ok') body += '\n' + t.locationLine(mapLink(l.pos));
+      }
+      await sendTo(next, body);
       setSent((s) => [...s, next.id]);
     } catch {
       // The app could not be opened; leave this contact in the queue.
@@ -105,7 +131,13 @@ export default function ShareScreen() {
               <Text style={{ color: theme.text, fontSize: 14, fontWeight: '600' }}>{editing ? t.editMsgDone : t.editMsg}</Text>
             </Pressable>
           </View>
-          <Text style={{ color: theme.sec, fontSize: 13, lineHeight: 19 }}>{t.privacyNote}</Text>
+          <SwitchRow label={t.attachLocation} value={withLoc} onChange={setWithLoc} />
+          {withLoc ? (
+            <Text style={{ color: loc.status === 'denied' || loc.status === 'failed' ? theme.accent : theme.sec, fontSize: 13, lineHeight: 19 }}>
+              {loc.status === 'working' ? t.locating : loc.status === 'ok' ? t.locationReady(Math.round(loc.pos.accuracy || 0)) : loc.status === 'denied' ? t.locationDenied : loc.status === 'failed' ? t.locationFailed : ''}
+            </Text>
+          ) : null}
+          <Text style={{ color: theme.sec, fontSize: 13, lineHeight: 19 }}>{withLoc ? t.attachLocationNote : t.privacyNote}</Text>
         </ScrollView>
         {prefs.contacts.length ? (
           <PrimaryButton icon={next ? 'send' : 'check'} label={buttonLabel} disabled={(selected.length === 0 && !sent.length) || !message.trim()} onPress={sendNext} style={{ marginBottom: 32 }} />

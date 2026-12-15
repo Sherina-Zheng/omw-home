@@ -4,10 +4,11 @@ import { Screen } from '../../components/Screen';
 import { LineBullet } from '../../components/LineBullet';
 import { RouteBullets } from '../../components/RouteBullets';
 import { Icon } from '../../components/Icon';
+import { AlertText } from '../../components/AlertText';
 import { BackHeader, Card, Pill, PrimaryButton, SectionLabel } from '../../components/ui';
 import { useAlerts } from '../../lib/alerts';
 import { usePrefs } from '../../lib/prefs';
-import { stationName } from '../../lib/stations';
+import { stationLabel } from '../../lib/stations';
 import { strings } from '../../lib/strings';
 import { useTheme } from '../../lib/theme';
 import { clock, minutesFromNow } from '../../lib/time';
@@ -60,16 +61,16 @@ export default function TripDetail() {
     steps.push({
       key: 'leg' + i,
       mark: <LineBullet id={leg.line} size={28} />,
-      title: i === 0 ? t.stepBoard(stationName(leg.fromId), leg.line) : t.stepChange(stationName(leg.fromId), leg.line),
+      title: i === 0 ? t.stepBoard(stationLabel(leg.fromId, prefs), leg.line) : t.stepChange(stationLabel(leg.fromId, prefs), leg.line),
       time: clock(leg.dep, L),
-      note: (i > 0 && prev ? t.stepWalk(Math.max(1, Math.round((leg.dep - prev.arr) / 60))) + ' · ' : '') + t.stepTowards(leg.towards, leg.rides),
+      note: (i > 0 && prev ? t.stepWalk(Math.max(1, Math.round((leg.dep - prev.arr) / 60))) + ' · ' : '') + t.stepTowards(leg.towardsId ? stationLabel(leg.towardsId, prefs) : leg.towards, leg.rides),
     });
   });
   const lastLeg = option.legs[option.legs.length - 1];
   steps.push({
     key: 'arrive',
     mark: <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: theme.accent, marginTop: 4 }} />,
-    title: t.stepArrive(stationName(lastLeg.toId)),
+    title: t.stepArrive(stationLabel(lastLeg.toId, prefs)),
     time: clock(lastLeg.arr, L),
   });
 
@@ -83,7 +84,7 @@ export default function TripDetail() {
         {st && st.worst ? (
           <Card onPress={() => router.push('/alert/' + encodeURIComponent(st.worst.id))} style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Pill label={st.label} />
-            <Text numberOfLines={2} style={{ color: theme.text, fontSize: 14, lineHeight: 20, flex: 1 }}>{(translationOf(st.worst) || {}).text || st.worst.header}</Text>
+            <AlertText numberOfLines={2} style={{ color: theme.text, fontSize: 14, lineHeight: 20, flex: 1 }}>{(translationOf(st.worst) || {}).text || st.worst.header}</AlertText>
             <Icon name="chevron" size={18} color={theme.sec} />
           </Card>
         ) : null}

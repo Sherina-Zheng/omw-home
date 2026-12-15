@@ -23,7 +23,13 @@
     "scheme": "omwhome",
     "backgroundColor": "#1C1A1F",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "只在你选择「附上我的位置」时，读取一次你现在的位置，放进发给联系人的消息里。Your location is read once, only when you choose to attach it to a message."
+        }
+      ]
     ]
   }
 }

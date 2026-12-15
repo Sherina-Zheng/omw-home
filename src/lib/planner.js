@@ -17,6 +17,7 @@ function leg(trip, i, j) {
     arr: trip.stops[j].t,
     rides: j - i,
     towards: stationName(trip.stops[trip.stops.length - 1].id),
+    towardsId: trip.stops[trip.stops.length - 1].id,
   };
 }
 

@@ -11,6 +11,7 @@ export function AlertsProvider({ children }) {
   const [state, setState] = useState({ status: 'loading', alerts: [], at: 0, error: '' });
   const [tr, setTr] = useState({}); // cacheKey -> translation
   const [trStatus, setTrStatus] = useState('idle'); // idle | working | error
+  const [trError, setTrError] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -44,8 +45,13 @@ export function AlertsProvider({ children }) {
         if (cancelled) return;
         setTr((prev) => ({ ...prev, ...found }));
         setTrStatus('idle');
+        setTrError('');
       })
-      .catch(() => !cancelled && setTrStatus('error'));
+      .catch((e) => {
+        if (cancelled) return;
+        setTrStatus('error');
+        setTrError(String((e && e.message) || e));
+      });
     return () => {
       cancelled = true;
     };
@@ -54,8 +60,8 @@ export function AlertsProvider({ children }) {
   const value = useMemo(() => {
     const translationOf = (alert) => (target ? tr[cacheKey(alert, target)] || null : null);
     const byId = (id) => state.alerts.find((a) => a.id === id) || null;
-    return { ...state, mine, load, translationOf, byId, trStatus, translationConfigured, target };
-  }, [state, mine, load, tr, trStatus, target]);
+    return { ...state, mine, load, translationOf, byId, trStatus, trError, translationConfigured, target };
+  }, [state, mine, load, tr, trStatus, trError, target]);
 
   return createElement(AlertsContext.Provider, { value }, children);
 }

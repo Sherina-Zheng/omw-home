@@ -5,10 +5,11 @@ import { BottomNav } from '../components/BottomNav';
 import { LineBullet } from '../components/LineBullet';
 import { RouteBullets } from '../components/RouteBullets';
 import { Icon } from '../components/Icon';
+import { QuickLang, QuickLangBar } from '../components/QuickLang';
 import { Card, Pill, PrimaryButton, SectionLabel } from '../components/ui';
 import { useAlerts } from '../lib/alerts';
 import { usePrefs } from '../lib/prefs';
-import { placeByKey } from '../lib/stations';
+import { placeByKey, zhName } from '../lib/stations';
 import { strings } from '../lib/strings';
 import { useTheme } from '../lib/theme';
 import { clock, minutesFromNow } from '../lib/time';
@@ -17,10 +18,13 @@ import { usePlan } from '../lib/usePlan';
 
 function StationButton({ label, place, hint, onPress }) {
   const theme = useTheme();
+  const { prefs } = usePrefs();
+  const zh = place ? zhName(place.name, prefs) : null;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label + ' ' + (place ? place.name : hint)} onPress={onPress} style={{ gap: 2, minHeight: 44, justifyContent: 'center' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label + ' ' + (place ? (zh ? zh + ' ' : '') + place.name : hint)} onPress={onPress} style={{ gap: 2, minHeight: 44, justifyContent: 'center' }}>
       <Text style={{ color: theme.sec, fontSize: 13 }}>{label}</Text>
-      <Text style={{ color: place ? theme.text : theme.muted, fontSize: 17, fontWeight: '600' }}>{place ? place.name : hint}</Text>
+      <Text style={{ color: place ? theme.text : theme.muted, fontSize: 17, fontWeight: '600' }}>{place ? zh || place.name : hint}</Text>
+      {zh ? <Text style={{ color: theme.sec, fontSize: 13 }}>{place.name}</Text> : null}
     </Pressable>
   );
 }
@@ -37,7 +41,11 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.ground }}>
       <Screen>
-        <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 30, fontWeight: '700' }}>{t.homeTitle}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 30, fontWeight: '700', flex: 1 }}>{t.homeTitle}</Text>
+          <QuickLang />
+        </View>
+        <QuickLangBar />
         <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{t.homeSub}</Text>
         <ScrollView style={{ flex: 1, marginTop: 16 }} contentContainerStyle={{ paddingBottom: 16 }}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

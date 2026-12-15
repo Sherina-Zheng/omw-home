@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { BackHeader, ChoiceChips, PrimaryButton } from '../../components/ui';
 import { usePrefs } from '../../lib/prefs';
@@ -29,26 +29,28 @@ export default function AddContact() {
   const theme = useTheme();
   const { prefs, update } = usePrefs();
   const t = strings(prefs);
-  const [name, setName] = useState('');
-  const [rel, setRel] = useState('family');
-  const [via, setVia] = useState('wechat');
-  const [handle, setHandle] = useState('');
-  const [lang, setLang] = useState(prefs.lang);
+  const { id } = useLocalSearchParams();
+  const editing = prefs.contacts.find((c) => c.id === String(id || '')) || null;
+  const [name, setName] = useState(editing ? editing.name : '');
+  const [rel, setRel] = useState(editing ? editing.rel : 'family');
+  const [via, setVia] = useState(editing ? editing.via : 'wechat');
+  const [handle, setHandle] = useState(editing ? editing.handle : '');
+  const [lang, setLang] = useState(editing ? editing.lang : prefs.lang);
   const [error, setError] = useState('');
 
   const needsPhone = via !== 'wechat';
   const save = () => {
     if (!name.trim()) return setError(t.needName);
     if (needsPhone && handle.replace(/\D/g, '').length < 7) return setError(t.needPhone);
-    const contact = { id: String(Date.now()), name: name.trim(), rel, via, handle: handle.trim(), lang };
-    update({ contacts: [...prefs.contacts, contact] });
+    const contact = { id: editing ? editing.id : String(Date.now()), name: name.trim(), rel, via, handle: handle.trim(), lang };
+    update({ contacts: editing ? prefs.contacts.map((c) => (c.id === editing.id ? contact : c)) : [...prefs.contacts, contact] });
     router.back();
   };
 
   return (
     <Screen>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <BackHeader title={t.addContact} label={t.back} fallback="/settings" />
+        <BackHeader title={editing ? t.editContactTitle : t.addContact} label={t.back} fallback="/settings" />
         <Text style={{ color: theme.sec, fontSize: 15, marginTop: 6 }}>{t.addContactSub}</Text>
         <ScrollView style={{ flex: 1, marginTop: 16 }} contentContainerStyle={{ gap: 20, paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
           <Field label={t.nameLabel} value={name} onChange={setName} hint={t.nameHint} />

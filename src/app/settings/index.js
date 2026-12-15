@@ -14,9 +14,9 @@ const C_LANG = { zh: '中文', en: 'English', es: 'Español' };
 
 export default function Settings() {
   const theme = useTheme();
-  const { prefs, update } = usePrefs();
+  const { prefs, basePrefs, update } = usePrefs();
   const t = strings(prefs);
-  const lang = LANG_OPTIONS.find((o) => o.id === langOptionId(prefs));
+  const lang = LANG_OPTIONS.find((o) => o.id === langOptionId(basePrefs));
   const removeContact = (id) => update({ contacts: prefs.contacts.filter((c) => c.id !== id) });
 
   return (
@@ -43,6 +43,9 @@ export default function Settings() {
                 <Text style={{ color: theme.text, fontSize: 16, fontWeight: '600' }}>{c.name}</Text>
                 <Text style={{ color: theme.sec, fontSize: 13 }}>{[t.rel[c.rel], t.via[c.via], C_LANG[c.lang]].filter(Boolean).join(' · ')}</Text>
               </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={t.editContact(c.name)} onPress={() => router.push({ pathname: '/settings/contact', params: { id: c.id } })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="edit" size={18} color={theme.sec} />
+              </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={t.removeContact(c.name)} onPress={() => removeContact(c.id)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={18} color={theme.sec} />
               </Pressable>
@@ -52,6 +55,7 @@ export default function Settings() {
             <Icon name="plus" size={20} color={theme.accent} />
             <Text style={{ color: theme.accent, fontSize: 16, fontWeight: '700' }}>{t.addContact}</Text>
           </Pressable>
+          <SwitchRow label={t.shareLocationDefault} value={prefs.shareLocation} onChange={(v) => update({ shareLocation: v })} />
           <Text style={{ color: theme.muted, fontSize: 12 }}>{t.contactsLocal}</Text>
 
           <SectionLabel>{t.secLook}</SectionLabel>

@@ -2,6 +2,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../components/Screen';
 import { LineBullet } from '../../components/LineBullet';
+import { AlertText } from '../../components/AlertText';
+import { QuickLang, QuickLangBar } from '../../components/QuickLang';
 import { BackHeader, Pill, PrimaryButton, SecondaryButton } from '../../components/ui';
 import { useAlerts } from '../../lib/alerts';
 import { kindLabel, timeAgo } from '../../lib/mta';
@@ -34,7 +36,8 @@ export default function AlertDetail() {
 
   return (
     <Screen>
-      <BackHeader label={t.back} />
+      <BackHeader label={t.back} right={<QuickLang />} />
+      <QuickLangBar />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 16, paddingTop: 8, paddingBottom: 24 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           {alert.lines.map((l) => <LineBullet key={l} id={l} size={36} />)}
@@ -42,8 +45,8 @@ export default function AlertDetail() {
           <Text style={{ color: theme.sec, fontSize: 14 }}>{timeAgo(alert.updatedAt, prefs.lang, prefs.script)}</Text>
         </View>
         {title ? <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 26, lineHeight: 34, fontWeight: '700' }}>{title}</Text> : null}
-        <Text style={{ color: theme.text, fontSize: 18, lineHeight: 28 }}>{text}</Text>
-        {details ? <Text style={{ color: theme.sec, fontSize: 16, lineHeight: 25 }}>{details}</Text> : null}
+        <AlertText style={{ color: theme.text, fontSize: 18, lineHeight: 28 }}>{text}</AlertText>
+        {details ? <AlertText style={{ color: theme.sec, fontSize: 16, lineHeight: 25 }}>{details}</AlertText> : null}
         {tr && tr.meaning ? (
           <View style={{ padding: 16, borderRadius: 16, backgroundColor: theme.selected, borderLeftWidth: 4, borderLeftColor: theme.accent, gap: 6 }}>
             <Text style={{ color: theme.accent, fontSize: 13, fontWeight: '700', letterSpacing: 0.4 }}>{t.meaningLabel}</Text>
@@ -53,8 +56,8 @@ export default function AlertDetail() {
         {showOriginal ? (
           <View style={{ padding: 16, borderRadius: 16, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, gap: 6 }}>
             <Text style={{ color: theme.sec, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>{t.original}</Text>
-            <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{alert.header}</Text>
-            {alert.description ? <Text style={{ color: theme.sec, fontSize: 14, lineHeight: 21 }}>{alert.description}</Text> : null}
+            <AlertText style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{alert.header}</AlertText>
+            {alert.description ? <AlertText style={{ color: theme.sec, fontSize: 14, lineHeight: 21 }}>{alert.description}</AlertText> : null}
           </View>
         ) : null}
       </ScrollView>

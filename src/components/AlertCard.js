@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card, Pill } from './ui';
+import { AlertText } from './AlertText';
 import { LineBullet } from './LineBullet';
 import { kindLabel, timeAgo } from '../lib/mta';
 import { useAlerts } from '../lib/alerts';
@@ -21,10 +22,10 @@ export function AlertCard({ alert, onlyLines }) {
         <Pill label={kindLabel(alert.kind, prefs.lang, prefs.script)} />
         <Text style={{ marginLeft: 'auto', color: theme.sec, fontSize: 13 }}>{timeAgo(alert.updatedAt, prefs.lang, prefs.script)}</Text>
       </View>
-      <Text style={{ color: theme.text, fontSize: 16, lineHeight: 24 }}>{text}</Text>
+      <AlertText style={{ color: theme.text, fontSize: 16, lineHeight: 24 }}>{text}</AlertText>
       {tr && prefs.showOriginal ? (
         <Text numberOfLines={1} style={{ color: theme.sec, fontSize: 12, lineHeight: 17 }}>
-          <Text style={{ fontWeight: '600' }}>EN</Text> · {alert.header}
+          <Text style={{ fontWeight: '600' }}>EN</Text> · {alert.header.replace(/\[([^\]]{1,30})\]/g, '$1')}
         </Text>
       ) : null}
     </Card>

@@ -13,7 +13,7 @@ const LANGS = [
 
 export default function Welcome() {
   const theme = useTheme();
-  const { prefs, update } = usePrefs();
+  const { prefs, updateLang: update } = usePrefs();
   return (
     <Screen>
       <Text style={{ color: theme.sec, fontSize: 15, fontWeight: '600' }}>归家的路 · OMW Home</Text>

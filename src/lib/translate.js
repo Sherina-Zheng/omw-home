@@ -67,7 +67,10 @@ export async function translateAlerts(alerts, target) {
       },
       body: JSON.stringify({ target, ids: batch.map((a) => a.id) }),
     });
-    if (!res.ok) throw new Error('translate ' + res.status);
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error('translate ' + res.status + ' ' + body.slice(0, 120));
+    }
     const json = await res.json();
     for (const a of batch) {
       const tr = json.translations && json.translations[a.id];
