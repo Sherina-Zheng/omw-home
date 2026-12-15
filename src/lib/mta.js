@@ -79,13 +79,49 @@ const KIND_ZH = {
   'Boarding Change': '上车位置变更',
 };
 
-export function kindLabel(kind, lang) {
-  if (!kind) return lang === 'zh' ? '通知' : 'Alert';
-  if (lang === 'zh') return KIND_ZH[kind] || kind;
+const KIND_HANT_FIX = { 延误: '延誤', 严重延误: '嚴重延誤', 部分延误: '部分延誤', 部分停运: '部分停運', 停运: '停運', 计划停运: '計劃停運', 快车改慢车: '快車改慢車', 慢车改快车: '慢車改快車', 改道: '改道', 班次减少: '班次減少', 施工: '施工', 车站通知: '車站通知', 特别时刻表: '特別時刻表', 加开列车: '加開列車', 上车位置变更: '上車位置變更', 跳站: '跳站', 通知: '通知' };
+
+const KIND_ES = {
+  Delays: 'Retrasos',
+  'Severe Delays': 'Retrasos graves',
+  'Some Delays': 'Algunos retrasos',
+  'Part Suspended': 'Suspensión parcial',
+  Suspended: 'Suspendido',
+  'Planned - Part Suspended': 'Suspensión programada',
+  'Planned - Suspended': 'Suspensión programada',
+  'Planned - Stops Skipped': 'Paradas omitidas',
+  'Planned - Express to Local': 'Expreso a local',
+  'Planned - Local to Express': 'Local a expreso',
+  'Planned - Reroute': 'Desvío',
+  'Planned - Trains Rerouted': 'Desvío',
+  'Stops Skipped': 'Paradas omitidas',
+  'Trains Rerouted': 'Desvío',
+  'Reduced Service': 'Servicio reducido',
+  'Planned Work': 'Obras',
+  'Station Notice': 'Aviso de estación',
+  'Special Schedule': 'Horario especial',
+  'Extra Service': 'Servicio adicional',
+  'Boarding Change': 'Cambio de abordaje',
+};
+
+// lang is 'zh' | 'en' | 'es'; script is 'hans' | 'hant'.
+export function kindLabel(kind, lang, script) {
+  if (lang === 'zh') {
+    const zh = kind ? KIND_ZH[kind] || kind : '通知';
+    return script === 'hant' ? KIND_HANT_FIX[zh] || zh : zh;
+  }
+  if (!kind) return lang === 'es' ? 'Aviso' : 'Alert';
+  if (lang === 'es') return KIND_ES[kind] || kind;
   return kind;
 }
 
-export function timeAgo(sec, lang) {
+// Delay-type alerts get the yellow pill; everything else is informational.
+export function isDisruption(kind) {
+  return /delay|suspend|reroute|skipped|reduced/i.test(kind || '');
+}
+
+export function timeAgo(sec, lang, script) {
+  if (lang === 'zh' && script === 'hant') return timeAgo(sec, 'zh').replace('分钟', '分鐘').replace('小时', '小時').replace('刚刚', '剛剛');
   if (!sec) return '';
   const min = Math.max(0, Math.round((Date.now() / 1000 - sec) / 60));
   if (lang === 'zh') {
@@ -93,6 +129,12 @@ export function timeAgo(sec, lang) {
     if (min < 60) return min + ' 分钟前';
     const h = Math.round(min / 60);
     return h < 24 ? h + ' 小时前' : Math.round(h / 24) + ' 天前';
+  }
+  if (lang === 'es') {
+    if (min < 1) return 'ahora';
+    if (min < 60) return 'hace ' + min + ' min';
+    const h = Math.round(min / 60);
+    return h < 24 ? 'hace ' + h + ' h' : 'hace ' + Math.round(h / 24) + ' d';
   }
   if (min < 1) return 'just now';
   if (min < 60) return min + ' min ago';

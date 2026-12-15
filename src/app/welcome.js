@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Screen } from '../components/Screen';
 import { Icon } from '../components/Icon';
 import { usePrefs } from '../lib/prefs';
-import { theme } from '../lib/theme';
+import { useTheme } from '../lib/theme';
 
 const LANGS = [
   { id: 'zh', native: '中文', note: '简体 · 繁體' },
@@ -12,6 +12,7 @@ const LANGS = [
 ];
 
 export default function Welcome() {
+  const theme = useTheme();
   const { prefs, update } = usePrefs();
   return (
     <Screen>

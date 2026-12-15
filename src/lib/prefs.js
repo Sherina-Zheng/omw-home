@@ -2,7 +2,17 @@ import { createContext, createElement, useContext, useEffect, useMemo, useState 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY = 'omw-home/prefs/v1';
-const DEFAULTS = { onboarded: false, lang: 'zh', script: 'hans', lines: [] };
+const DEFAULTS = {
+  onboarded: false,
+  lang: 'zh',
+  script: 'hans',
+  lines: [],
+  theme: 'warm',
+  showOriginal: true,
+  contacts: [], // { id, name, rel, via, handle, lang } — saved on this phone only
+  start: '', // station or place the rider usually leaves from
+  home: '', // home address or station, used for map directions
+};
 
 const PrefsContext = createContext(null);
 

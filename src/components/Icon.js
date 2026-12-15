@@ -9,6 +9,13 @@ const PATHS = {
   back: ['M15 5l-7 7 7 7'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   swap: ['M4 8h15l-4-4', 'M20 16H5l4 4'],
+  chevron: ['M9 5l7 7-7 7'],
+  send: ['M4 11l16-7-7 16-2-7z'],
+  route: ['M6 4v10a4 4 0 004 4h8', 'M15 15l3 3-3 3'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
+  map: ['M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z', 'M9 4v14', 'M15 6v14'],
 };
 
 export function Icon({ name, size = 24, color = '#FFFFFF', strokeWidth = 2 }) {

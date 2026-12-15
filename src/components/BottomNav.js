@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '../lib/theme';
+import { useTheme } from '../lib/theme';
 import { Icon } from './Icon';
 
 const TABS = [
@@ -11,6 +11,7 @@ const TABS = [
 ];
 
 export function BottomNav({ active, labels }) {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View

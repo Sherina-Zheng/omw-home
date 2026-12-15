@@ -7,9 +7,10 @@ import { LineBullet } from '../components/LineBullet';
 import { LINE_ROWS } from '../lib/lines';
 import { usePrefs } from '../lib/prefs';
 import { strings } from '../lib/strings';
-import { theme } from '../lib/theme';
+import { useTheme } from '../lib/theme';
 
 export default function PickLines() {
+  const theme = useTheme();
   const { prefs, update } = usePrefs();
   const [picked, setPicked] = useState(prefs.lines.length ? prefs.lines : []);
   const t = strings(prefs);
@@ -55,7 +56,7 @@ export default function PickLines() {
                   onPress={() => toggle(id)}
                   style={{ opacity: on || picked.length === 0 ? 1 : 0.8 }}
                 >
-                  <LineBullet id={id} size={60} ring={on ? '#FFFFFF' : 'rgba(255,255,255,0.22)'} />
+                  <LineBullet id={id} size={60} ring={on ? (theme.isLight ? theme.text : '#FFFFFF') : (theme.isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.22)')} />
                   {on ? (
                     <View style={{ position: 'absolute', right: -5, top: -5 }}>
                       <Icon name="checkBadge" size={20} color={theme.ground} />
