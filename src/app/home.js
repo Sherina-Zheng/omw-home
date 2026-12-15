@@ -46,7 +46,6 @@ export default function Home() {
           <QuickLang />
         </View>
         <QuickLangBar />
-        <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{t.homeSub}</Text>
         <ScrollView style={{ flex: 1, marginTop: 16 }} contentContainerStyle={{ paddingBottom: 16 }}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ alignItems: 'center', gap: 4 }}>
@@ -77,12 +76,19 @@ export default function Home() {
             <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.noRoute}</Text>
           ) : (
             <View style={{ gap: 12 }}>
-              {plan.options.map((o) => {
+              {plan.options.map((o, idx) => {
                 const st = routeStatus(o.lines, alerts, prefs);
                 return (
                   <Card key={o.sig} onPress={() => router.push('/trip/' + encodeURIComponent(o.sig))} style={{ gap: 10 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <RouteBullets lines={o.lines} />
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <RouteBullets lines={o.lines} />
+                        {idx === 0 && plan.options.length > 1 ? (
+                          <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: theme.accent }}>
+                            <Text style={{ color: theme.onAccent, fontSize: 12, fontWeight: '700' }}>{t.fastest}</Text>
+                          </View>
+                        ) : null}
+                      </View>
                       <Text style={{ color: theme.text, fontSize: 20, fontWeight: '700' }}>{t.aboutMin(minutesFromNow(o.arrive))}</Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

@@ -4,7 +4,7 @@ import { complexIds, sameComplex, stationName, transferSeconds } from './station
 // direct trains, and trips with one change of train. Times already include
 // delays, because they come from the real-time predictions.
 
-const MAX_OPTIONS = 4;
+const MAX_OPTIONS = 6;
 const NEXT_COUNT = 3;
 
 function leg(trip, i, j) {
@@ -85,9 +85,7 @@ export function planTrips({ fromIds, toIds, trips, now = Date.now() / 1000 }) {
   });
   options.sort((a, b) => a.arrive - b.arrive);
 
-  // A change of train is only worth showing if it gets you home sooner than going direct.
-  const bestDirect = options.find((o) => o.legs.length === 1);
-  if (bestDirect) options = options.filter((o) => o.legs.length === 1 || o.arrive < bestDirect.arrive);
+  // Show every direct and one-change option, fastest first, so riders can compare.
 
   // Only one change option per pair of lines.
   const seen = new Set();
@@ -97,7 +95,10 @@ export function planTrips({ fromIds, toIds, trips, now = Date.now() / 1000 }) {
     seen.add(k);
     return true;
   });
-  return options.slice(0, MAX_OPTIONS);
+  // Never drop a direct train to make room for a change.
+  const keep = new Set(options.filter((o) => o.legs.length === 1));
+  for (const o of options) if (keep.size < MAX_OPTIONS) keep.add(o);
+  return options.filter((o) => keep.has(o));
 }
 
 export function isTransfer(a, b) {
