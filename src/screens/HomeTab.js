@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../components/Screen';
 import { LineBullet } from '../components/LineBullet';
@@ -113,6 +113,16 @@ export function HomeTab() {
 
           <View style={{ marginTop: 16 }}>
             <SecondaryButton icon="check" label={t.imHome} onPress={() => router.push({ pathname: '/share', params: { arrived: '1' } })} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.emergency}
+              onPress={() => Linking.openURL('tel:911').catch(() => {})}
+              hitSlop={8}
+              style={({ pressed }) => ({ marginTop: 12, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}
+            >
+              <Icon name="phone" size={16} color="#D7263D" />
+              <Text style={{ color: '#D7263D', fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' }}>{t.emergency}</Text>
+            </Pressable>
           </View>
 
           <SectionLabel>{t.myLinesLabel}</SectionLabel>
