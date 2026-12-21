@@ -1,16 +1,15 @@
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme';
 import { Icon } from './Icon';
 
 const TABS = [
-  { key: 'alerts', href: '/alerts', icon: 'bell' },
-  { key: 'home', href: '/home', icon: 'plane' },
-  { key: 'settings', href: '/settings', icon: 'settings' },
+  { key: 'alerts', icon: 'bell' },
+  { key: 'home', icon: 'plane' },
+  { key: 'settings', icon: 'settings' },
 ];
 
-export function BottomNav({ active, labels }) {
+export function BottomNav({ active, labels, onSelect }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -25,7 +24,7 @@ export function BottomNav({ active, labels }) {
             key={t.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            onPress={() => { if (!on) router.replace(t.href); }}
+            onPress={() => { if (!on) onSelect(t.key); }}
             style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 4 }}
           >
             <Icon name={t.icon} size={24} color={color} />
