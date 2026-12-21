@@ -16,7 +16,7 @@ export default function Welcome() {
   const { prefs, updateLang: update } = usePrefs();
   return (
     <Screen>
-      <Text style={{ color: theme.sec, fontSize: 15, fontWeight: '600' }}>归家的路 · OMW Home</Text>
+      <Text style={{ color: theme.sec, fontSize: 15, fontWeight: '600' }}>归 · OMW Home</Text>
       <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 36, lineHeight: 44, fontWeight: '700', marginTop: 32 }}>
         用你的语言，了解纽约地铁通知。
       </Text>

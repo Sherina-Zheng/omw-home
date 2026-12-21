@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "归家的路",
+    "name": "归",
     "slug": "omw-home",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,7 +15,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#1C1A1F",
+        "backgroundColor": "#C8FF3D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -35,7 +35,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#1C1A1F"
+          "backgroundColor": "#C8FF3D"
         }
       ],
       [
