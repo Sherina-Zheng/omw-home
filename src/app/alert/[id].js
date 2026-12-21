@@ -10,6 +10,7 @@ import { kindLabel, timeAgo } from '../../lib/mta';
 import { usePrefs } from '../../lib/prefs';
 import { strings } from '../../lib/strings';
 import { useTheme } from '../../lib/theme';
+import { requestTab } from '../../lib/tabs';
 
 export default function AlertDetail() {
   const theme = useTheme();
@@ -63,7 +64,7 @@ export default function AlertDetail() {
       </ScrollView>
       <View style={{ gap: 10, paddingBottom: 32 }}>
         <PrimaryButton icon="send" label={t.shareCta} onPress={() => router.push({ pathname: '/share', params: { alert: alert.id } })} />
-        <SecondaryButton icon="route" label={t.routeCta} onPress={() => router.push('/home')} />
+        <SecondaryButton icon="route" label={t.routeCta} onPress={() => (requestTab('home') && router.canGoBack() ? router.back() : router.replace('/home'))} />
       </View>
     </Screen>
   );
