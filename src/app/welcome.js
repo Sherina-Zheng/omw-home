@@ -11,6 +11,9 @@ const LANGS = [
   { id: 'es', native: 'Español' },
 ];
 
+// The button follows the language picked above.
+const CONTINUE = { zh: '继续', en: 'Continue', es: 'Continuar' };
+
 export default function Welcome() {
   const theme = useTheme();
   const { prefs, updateLang: update } = usePrefs();
@@ -55,7 +58,7 @@ export default function Welcome() {
         onPress={() => router.push('/lines')}
         style={{ height: 56, borderRadius: 14, backgroundColor: theme.accent, alignItems: 'center', justifyContent: 'center', marginBottom: 32 }}
       >
-        <Text style={{ color: theme.onAccent, fontSize: 18, fontWeight: '700' }}>继续 · Continue</Text>
+        <Text style={{ color: theme.onAccent, fontSize: 18, fontWeight: '700' }}>{CONTINUE[prefs.lang] || CONTINUE.zh}</Text>
       </Pressable>
     </Screen>
   );

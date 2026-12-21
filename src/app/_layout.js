@@ -14,7 +14,13 @@ SplashScreen.setOptions({ duration: 500, fade: true });
 
 function ThemedStack() {
   const theme = useTheme();
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.ground } }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.ground } }}>
+      {/* The tab pages own sideways swipes, so the iOS edge swipe-back is off here. */}
+      <Stack.Screen name="home" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="alerts" options={{ gestureEnabled: false }} />
+    </Stack>
+  );
 }
 
 export default function RootLayout() {
