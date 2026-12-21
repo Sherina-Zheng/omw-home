@@ -16,7 +16,7 @@
 </head>
 <body>
 <h1>归 · 隐私政策</h1>
-<p class="date">更新日期：2026 年 12 月 15 日</p>
+<p class="date">更新日期：2026 年 12 月 21 日</p>
 
 <p>归（OMW Home）帮你看懂纽约地铁的通知，并规划回家的路线。我们不需要你注册账号，也不收集你的个人信息。</p>
 
@@ -25,14 +25,15 @@
   <li><b>你的设置</b>：语言、常用线路、出发站和到达站、主题颜色、提醒时间。</li>
   <li><b>联系人</b>：你手动添加的名字和联系方式，只保存在这台手机上，不会上传。</li>
   <li><b>位置</b>：只有在你打开「附上我的位置」并发送消息时，app 才读取一次当下的位置，放进你发给联系人的消息里。app 不会在后台追踪位置，也不会把位置发给我们。</li>
-  <li><b>出发提醒</b>：在手机本地设置，不经过任何服务器。</li>
+  <li><b>出发提醒</b>：在手机本地设置，不经过任何服务器。需要你允许 app 发通知，可以随时在 iPhone 设置里关掉。</li>
 </ul>
 
 <h2>会经过网络的信息</h2>
 <ul>
   <li><b>MTA 数据</b>：手机会直接向 MTA 的公开数据接口读取通知和列车时间。和打开任何网站一样，MTA 的服务器会看到你的网络地址（IP）。</li>
-  <li><b>翻译</b>：手机只把「通知编号」和「目标语言」发给我们的翻译服务（托管在 Supabase）。翻译服务自己去读 MTA 的公开通知原文，交给翻译服务商（DeepL 或 Anthropic）翻译。发出去的只有 MTA 的公开通知文字，没有任何关于你的信息。</li>
-  <li><b>发消息</b>：你点发送时，app 会打开短信、WhatsApp 或系统分享面板，由你自己按发送。消息经过这些 app 时，适用它们各自的隐私政策。</li>
+  <li><b>翻译</b>：手机只把「通知编号」和「目标语言」发给我们的翻译服务（托管在 Supabase）。翻译服务自己去读 MTA 的公开通知原文，交给翻译服务商（DeepL 或 Anthropic）翻译。发给翻译服务商的只有 MTA 的公开通知文字，没有任何关于你的信息。和任何网站一样，Supabase 的服务器会看到你的网络地址（IP），可能在它的系统日志里短期保留；我们不使用 IP，也不把它和任何信息关联。</li>
+  <li><b>发消息</b>：你点发送时，app 会打开短信、WhatsApp、微信或系统分享面板，由你自己按发送。消息经过这些 app 时，适用它们各自的隐私政策。</li>
+  <li><b>位置链接</b>：如果你附上了位置，消息里是一个苹果地图链接。对方点开时，苹果地图会读取这个位置来显示地图，适用 Apple 的隐私政策。</li>
 </ul>
 
 <h2>我们不做的事</h2>
@@ -40,6 +41,15 @@
   <li>不做用户统计和分析，不放广告，不出售或分享任何数据。</li>
   <li>不读取你的通讯录，不收集骑行记录。</li>
 </ul>
+
+<h2>保存多久、怎么删除</h2>
+<p>你的设置、联系人和翻译缓存都只保存在这台手机上，我们没有副本。在 app 里删除联系人就会立刻删掉；删除 app 会清除全部数据。</p>
+
+<h2>儿童</h2>
+<p>本 app 不是为 13 岁以下儿童设计的，我们也不会有意收集任何人的个人信息，包括儿童的。</p>
+
+<h2>政策更新</h2>
+<p>如果这份政策有变化，我们会更新这个页面和上面的日期。</p>
 
 <h2>关于 MTA</h2>
 <p>通知和列车数据来自 MTA 公开数据。本 app 由独立开发者制作，不是 MTA 官方 app。</p>
@@ -50,7 +60,7 @@
 <hr>
 
 <h1>OMW Home · Privacy Policy</h1>
-<p class="date">Last updated: December 15, 2026</p>
+<p class="date">Last updated: December 21, 2026</p>
 
 <p>OMW Home helps you understand NYC subway alerts and plan your ride home. There is no account, and we do not collect personal information.</p>
 
@@ -59,14 +69,15 @@
   <li><b>Settings</b>: language, your lines, your usual stations, theme, reminder time.</li>
   <li><b>Contacts</b>: names and handles you add yourself are stored only on this phone and never uploaded.</li>
   <li><b>Location</b>: read once, only when you turn on "attach my location" and send a message, and placed in that message. No background tracking, and it is never sent to us.</li>
-  <li><b>Departure reminder</b>: scheduled on your phone, with no server involved.</li>
+  <li><b>Departure reminder</b>: scheduled on your phone, with no server involved. It needs your permission to send notifications, which you can turn off anytime in iPhone Settings.</li>
 </ul>
 
 <h2>What goes over the network</h2>
 <ul>
   <li><b>MTA data</b>: your phone reads alerts and train times directly from MTA's public feeds. Like any website, MTA's servers see your IP address.</li>
-  <li><b>Translation</b>: your phone sends only alert IDs and the target language to our translation service (hosted on Supabase). The service reads the public MTA alert text itself and has it translated by a provider (DeepL or Anthropic). Only public MTA alert text is sent, nothing about you.</li>
-  <li><b>Messages</b>: when you send, the app opens Messages, WhatsApp or the share sheet and you press send yourself. Those apps' own privacy policies apply.</li>
+  <li><b>Translation</b>: your phone sends only alert IDs and the target language to our translation service (hosted on Supabase). The service reads the public MTA alert text itself and has it translated by a provider (DeepL or Anthropic). Only public MTA alert text goes to the translation provider, nothing about you. Like any website, Supabase's servers see your IP address and may keep it briefly in their system logs; we do not use it or link it to anything.</li>
+  <li><b>Messages</b>: when you send, the app opens Messages, WhatsApp, WeChat or the share sheet and you press send yourself. Those apps' own privacy policies apply.</li>
+  <li><b>Location link</b>: if you attach your location, the message contains an Apple Maps link. When your contact opens it, Apple Maps reads that location to show the map, and Apple's privacy policy applies.</li>
 </ul>
 
 <h2>What we don't do</h2>
@@ -74,6 +85,15 @@
   <li>No analytics, no ads, no selling or sharing of data.</li>
   <li>We don't read your address book or keep a record of your rides.</li>
 </ul>
+
+<h2>Retention and deletion</h2>
+<p>Your settings, contacts and cached translations are stored only on this phone, and we have no copy. Removing a contact in the app deletes it right away; deleting the app erases everything.</p>
+
+<h2>Children</h2>
+<p>This app is not directed at children under 13, and we do not knowingly collect personal information from anyone, including children.</p>
+
+<h2>Changes to this policy</h2>
+<p>If this policy changes, we will update this page and the date above.</p>
 
 <h2>About MTA</h2>
 <p>Alerts and train data come from MTA's public data. This app is made independently and is not an official MTA app.</p>
