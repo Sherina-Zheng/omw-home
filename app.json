@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.omwhome.app",
@@ -26,7 +26,7 @@
       "favicon": "./assets/favicon.png"
     },
     "scheme": "omwhome",
-    "backgroundColor": "#1C1A1F",
+    "backgroundColor": "#F6F3EE",
     "plugins": [
       "expo-router",
       [

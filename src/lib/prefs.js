@@ -8,7 +8,7 @@ const DEFAULTS = {
   lang: 'zh',
   script: 'hans',
   lines: [],
-  theme: 'warm',
+  theme: 'light',
   showOriginal: true,
   contacts: [], // { id, name, rel, via, handle, lang } — saved on this phone only
   tripFrom: '', // station key (src/lib/stations.js) the rider usually leaves from

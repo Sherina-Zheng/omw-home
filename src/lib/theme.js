@@ -16,7 +16,7 @@ const RAW = {
 };
 
 export const THEME_ORDER = Object.keys(RAW);
-export const DEFAULT_THEME = 'warm';
+export const DEFAULT_THEME = 'light';
 
 function build(key) {
   const a = RAW[key] || RAW[DEFAULT_THEME];
