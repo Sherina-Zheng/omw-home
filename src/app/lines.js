@@ -17,8 +17,12 @@ export default function PickLines() {
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   const finish = () => {
+    const firstTime = !prefs.onboarded;
     update({ lines: picked, onboarded: true });
-    router.replace('/alerts');
+    if (!firstTime && router.canGoBack()) { router.back(); return; }
+    // First run: clear welcome and language screens so a swipe can't go back to them.
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/home');
   };
 
   return (

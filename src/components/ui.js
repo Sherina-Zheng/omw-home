@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Icon } from './Icon';
 import { useTheme } from '../lib/theme';
 
-export function BackHeader({ title, label = '返回', fallback = '/alerts', right = null }) {
+export function BackHeader({ title, label = '返回', fallback = '/home', right = null }) {
   const theme = useTheme();
   return (
     <View style={{ gap: 8 }}>
