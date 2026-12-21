@@ -13,6 +13,12 @@ const LANGS = [
 
 // The button follows the language picked above.
 const CONTINUE = { zh: '继续', en: 'Continue', es: 'Continuar' };
+// The title follows the picked language too.
+const TITLE = {
+  zh: '这里有你每一次晚归时令人安心的陪伴，没错还是你熟悉的语言。',
+  en: 'A reassuring companion for every late ride home, and yes, still in the language you know.',
+  es: 'Una compañía tranquilizadora en cada regreso tarde a casa, y sí, todavía en el idioma que conoces.',
+};
 
 export default function Welcome() {
   const theme = useTheme();
@@ -20,11 +26,8 @@ export default function Welcome() {
   return (
     <Screen>
       <Text style={{ color: theme.sec, fontSize: 15, fontWeight: '600' }}>归 · OMW Home</Text>
-      <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 36, lineHeight: 44, fontWeight: '700', marginTop: 32 }}>
-        用你的语言，了解纽约地铁通知。
-      </Text>
-      <Text style={{ color: theme.sec, fontSize: 17, lineHeight: 26, marginTop: 14 }}>
-        Subway alerts, in your language.{'\n'}Avisos del metro, en tu idioma.
+      <Text accessibilityRole="header" style={{ color: theme.text, fontSize: 30, lineHeight: 40, fontWeight: '700', marginTop: 32 }}>
+        {TITLE[prefs.lang] || TITLE.zh}
       </Text>
       <Text style={{ color: theme.sec, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, marginTop: 28 }}>
         选择语言 · CHOOSE A LANGUAGE · IDIOMA
