@@ -16,6 +16,7 @@ const FEED_OF_LINE = {
 };
 const FEEDS_OF_S = ['gtfs', 'gtfs-ace', 'gtfs-bdfm']; // 42 St, Rockaway Park and Franklin Av shuttles
 const CACHE_MS = 30 * 1000;
+const TIMEOUT_MS = 15 * 1000; // give up on a feed that hangs, so the page can show an error and retry
 const cache = {}; // feed -> { at, trips, pending }
 
 export function feedsForLines(lines) {
@@ -50,7 +51,9 @@ async function loadFeed(feed) {
   const c = cache[feed];
   if (c && Date.now() - c.at < CACHE_MS) return c.trips;
   if (c && c.pending) return c.pending;
-  const pending = fetch(BASE + feed)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const pending = fetch(BASE + feed, { signal: controller.signal })
     .then((res) => {
       if (!res.ok) throw new Error('MTA ' + res.status);
       return res.arrayBuffer();
@@ -62,8 +65,9 @@ async function loadFeed(feed) {
     })
     .catch((e) => {
       if (cache[feed]) cache[feed].pending = null;
-      throw e;
-    });
+      throw controller.signal.aborted ? new Error('MTA timeout') : e;
+    })
+    .finally(() => clearTimeout(timer));
   cache[feed] = { ...(c || { at: 0, trips: [] }), pending };
   return pending;
 }

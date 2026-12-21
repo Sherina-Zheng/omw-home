@@ -22,6 +22,12 @@ export function TabPager({ initial = 'alerts' }) {
   const [index, setIndex] = useState(Math.max(0, TAB_KEYS.indexOf(initial)));
   const indexRef = useRef(index);
   indexRef.current = index;
+  // A page is built the first time it is opened, not all three at launch.
+  const [seen, setSeen] = useState(() => new Set([TAB_KEYS[index]]));
+  useEffect(() => {
+    const key = TAB_KEYS[index];
+    if (!seen.has(key)) setSeen((s) => new Set(s).add(key));
+  }, [index]);
 
   const goTo = (i, animated = true) => {
     setIndex(i);
@@ -62,7 +68,7 @@ export function TabPager({ initial = 'alerts' }) {
           const Page = PAGES[key];
           return (
             <View key={key} style={{ width }} accessibilityElementsHidden={key !== TAB_KEYS[index]} importantForAccessibility={key === TAB_KEYS[index] ? 'auto' : 'no-hide-descendants'}>
-              <Page />
+              {seen.has(key) ? <Page /> : null}
             </View>
           );
         })}

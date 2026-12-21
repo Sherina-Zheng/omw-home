@@ -72,7 +72,11 @@ export function HomeTab() {
               <Text style={{ color: theme.sec }}>{t.planLoading}</Text>
             </View>
           ) : plan.status === 'error' && plan.options.length === 0 ? (
-            <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.planError}</Text>
+            <Pressable accessibilityRole="button" onPress={plan.refresh} style={{ gap: 6 }}>
+              <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.planError}</Text>
+              <Text style={{ color: theme.accent, fontSize: 15, fontWeight: '600' }}>{t.retry}</Text>
+              {plan.error ? <Text style={{ color: theme.muted, fontSize: 11 }}>{'debug: ' + plan.error}</Text> : null}
+            </Pressable>
           ) : plan.options.length === 0 ? (
             <Text style={{ color: theme.sec, fontSize: 15, lineHeight: 22 }}>{t.noRoute}</Text>
           ) : (
