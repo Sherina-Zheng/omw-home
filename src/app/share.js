@@ -109,7 +109,7 @@ export default function ShareScreen() {
                     <Text style={{ color: theme.text, fontSize: 16, fontWeight: '600' }}>{c.name}</Text>
                     <Text style={{ color: theme.sec, fontSize: 13 }}>{[t.rel[c.rel], t.via[c.via]].filter(Boolean).join(' · ')}</Text>
                   </View>
-                  {done ? <Icon name="check" size={22} color={theme.okText} strokeWidth={2.4} /> : on ? <Icon name="checkBadge" size={22} color={theme.ground} /> : null}
+                  {done ? <Icon name="check" size={22} color={theme.okIcon} strokeWidth={2.4} /> : on ? <Icon name="checkBadge" size={22} color={theme.ground} /> : null}
                 </Pressable>
               );
             })
