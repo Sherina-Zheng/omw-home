@@ -27,8 +27,10 @@ function build(key) {
     ground: a[3], surface: a[4], border: a[5], sec: a[6], accent: a[7], selected: a[8], muted: a[9], off: a[10],
     text: isLight ? '#1C1A1F' : '#F4F6FA',
     onAccent: isLight ? '#FFFFFF' : a[3],
-    okBg: isLight ? '#DDF3E5' : '#17382A',
-    okText: isLight ? '#1E6B3D' : '#A9F0C4',
+    // Dark themes use a filled mint pill: a dark green one disappears into the card, above all in Night green.
+    okBg: isLight ? '#DDF3E5' : '#8FDDB0',
+    okText: isLight ? '#1E6B3D' : '#0F2A1D',
+    okIcon: isLight ? '#1E6B3D' : '#A9F0C4', // drawn straight on a card, so it stays light in dark themes
   };
 }
 
