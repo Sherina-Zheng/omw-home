@@ -44,6 +44,11 @@
           "locationWhenInUsePermission": "只在你选择「附上我的位置」时，读取一次你现在的位置，放进发给联系人的消息里。Your location is read once, only when you choose to attach it to a message."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "2877017d-64a6-40b5-9daa-9cc5699c1863"
+      }
+    }
   }
 }
